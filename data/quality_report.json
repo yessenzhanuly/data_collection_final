@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-11-29T15:22:26+00:00",
+  "input_file": "raw_data.csv",
+  "output_file": "cleaned_data.csv",
+  "min_records_required": 200,
+  "status": "SUCCESS",
+  "cleaning_steps": {
+    "rows_read": 500,
+    "rows_kept": 500,
+    "rows_removed": 0,
+    "rows_removed_by_reason": {
+      "empty_tag_key": 0,
+      "duplicate_tag_key": 0,
+      "missing_required_value": 0,
+      "invalid_data_type": 0,
+      "negative_value": 0,
+      "count_all_mismatch": 0
+    },
+    "tag_keys_with_control_characters_removed": 0,
+    "numeric_cells_with_separators_cleaned": 511,
+    "in_wiki_unknown_kept_as_null": 0
+  },
+  "before": {
+    "records": 500,
+    "duplicates": 0,
+    "invalid_numeric_values": 0,
+    "invalid_numeric_details": {
+      "negative_values": 0,
+      "count_all_mismatch_rows": 0
+    },
+    "missing_required_values": 0,
+    "missing_required_by_column": {
+      "tag_key": 0,
+      "count_all": 0,
+      "count_nodes": 0,
+      "count_ways": 0,
+      "count_relations": 0,
+      "unique_values": 0,
+      "scraped_at": 0
+    },
+    "invalid_data_types": 0,
+    "invalid_data_types_by_column": {
+      "tag_key": 0,
+      "count_all": 0,
+      "count_nodes": 0,
+      "count_ways": 0,
+      "count_relations": 0,
+      "unique_values": 0,
+      "in_wiki": 0,
+      "scraped_at": 0
+    },
+    "unknown_in_wiki": 0
+  },
+  "after": {
+    "records": 500,
+    "duplicates": 0,
+    "invalid_numeric_values": 0,
+    "invalid_numeric_details": {
+      "negative_values": 0,
+      "count_all_mismatch_rows": 0
+    },
+    "missing_required_values": 0,
+    "missing_required_by_column": {
+      "tag_key": 0,
+      "count_all": 0,
+      "count_nodes": 0,
+      "count_ways": 0,
+      "count_relations": 0,
+      "unique_values": 0,
+      "scraped_at": 0
+    },
+    "invalid_data_types": 0,
+    "invalid_data_types_by_column": {},
+    "unknown_in_wiki": 0,
+    "meets_min_records": true
+  },
+  "summary": {
+    "records": {
+      "before": 500,
+      "after": 500
+    },
+    "duplicates": {
+      "before": 0,
+      "after": 0
+    },
+    "invalid_numeric_values": {
+      "before": 0,
+      "after": 0
+    },
+    "missing_required_values": {
+      "before": 0,
+      "after": 0
+    },
+    "invalid_data_types": {
+      "before": 0,
+      "after": 0
+    }
+  }
+}
