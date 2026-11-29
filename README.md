@@ -118,3 +118,45 @@ The skipped test was the optional Chrome test on a local fixture. Live Chrome sc
 The `scrape_keys` function in `src/scraper.py` can be imported and called by an Airflow Python task. It accepts configurable URL, output path, record limit, headless mode and timeout. It returns the saved CSV path on success and propagates exceptions on failure so that Airflow can mark the task failed and apply its retry policy.
 
 The cleaning task should depend on successful completion of the scraping task. See `docs/AIRFLOW_INTEGRATION.md` for integration parameters. The complete Airflow and Docker execution remains to be verified by Participant 4.
+
+
+## Data Cleaning (part 2)
+
+Status (November 29, 2026): `data/raw_data.csv` was cleaned and validated on Windows. All 500 records passed the checks.
+
+### Methodology
+`src/cleaner.py` reads `data/raw_data.csv` as text and cleans it row by row:
+
+- removes thousands separators (U+202F) and converts counts to integers;
+- converts Wiki `✔` / `-` to 1 / 0; an empty value stays NULL (unknown);
+- removes duplicate keys (exact, case-sensitive), keeping the first;
+- rejects rows with missing, invalid or negative values, or where `count_all` differs from nodes + ways + relations;
+- keeps OSM key spelling unchanged (case and spaces are significant).
+
+`src/validator.py` measures data quality before and after cleaning and re-checks the written file.
+If fewer than 200 valid records remain, an exception is raised and `cleaned_data.csv` is not written, so the loading step does not run.
+
+### How to Run
+```
+python -m pip install -r docs\requirements_participant2.txt
+python src\cleaner.py --log-file logs\cleaner.log
+python -m pytest tests\test_cleaner.py -v
+```
+
+### Results
+| Metric | Before | After |
+|---|---|---|
+| Records | 500 | 500 |
+| Duplicates | 0 | 0 |
+| Invalid numeric values | 0 | 0 |
+| Missing required values | 0 | 0 |
+| Invalid data types | 0 | 0 |
+
+Tests: 48 passed (`tests/test_cleaner.py`).
+
+### Output Files
+- `data/cleaned_data.csv` — cleaned dataset, input to Participant 3.
+- `data/quality_report.json` — quality statistics before and after.
+- `data/rejected_rows.csv` — removed rows with the reason (header only if nothing was removed).
+
+See `docs/README_cleaning.md` for the file format, validation rules and the `clean_data` function for Airflow.
