@@ -1,4 +1,4 @@
-## Web Scraping (Participant 1)
+## Web Scraping (part 1)
 
 **Status (November 29, 2026):** Live web scraping was successfully completed on Windows using Selenium and Google Chrome. The scraper collected 500 real records from Taginfo Kazakhstan.
 
