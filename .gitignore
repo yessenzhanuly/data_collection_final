@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+logs/
+*.tmp
+data/smoke_test.csv
+# downloaded Taginfo database (large); data/output.db is not ignored
+taginfo-db.db*
