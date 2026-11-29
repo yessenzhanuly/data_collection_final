@@ -1,0 +1,4 @@
+# Runtime (cleaning and validation; needed by Airflow too)
+pandas>=2.0
+# Tests only
+pytest>=8
