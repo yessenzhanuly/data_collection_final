@@ -1,0 +1,4 @@
+# Runtime (needed by Airflow too)
+selenium>=4.20,<5
+# Tests only
+pytest>=8

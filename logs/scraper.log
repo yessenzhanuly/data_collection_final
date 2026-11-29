@@ -1,0 +1,79 @@
+2026-11-29 18:44:29,391 INFO __main__: Scraping started: url=https://taginfo.geofabrik.de/asia:kazakhstan/keys, max_records=20
+2026-11-29 18:44:50,523 ERROR __main__: Status: FAILED after 21.1 s
+Traceback (most recent call last):
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1327, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1373, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1322, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1081, in _send_output
+    self.send(msg)
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1025, in send
+    self.connect()
+  File "C:\Program Files\Python312\Lib\http\client.py", line 1461, in connect
+    super().connect()
+  File "C:\Program Files\Python312\Lib\http\client.py", line 991, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "C:\Program Files\Python312\Lib\socket.py", line 837, in create_connection
+    sock.connect(sa)
+TimeoutError: [WinError 10060] Попытка установить соединение была безуспешной, т.к. от другого компьютера за требуемое время не получен нужный отклик, или было разорвано уже установленное соединение из-за неверного отклика уже подключенного компьютера
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\data_collection_final\src\scraper.py", line 454, in scrape_keys
+    crawl_delay = check_robots(url, permission_note, timeout)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\data_collection_final\src\scraper.py", line 170, in check_robots
+    with urlopen(request, timeout=timeout) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 1392, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\urllib\request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10060] Попытка установить соединение была безуспешной, т.к. от другого компьютера за требуемое время не получен нужный отклик, или было разорвано уже установленное соединение из-за неверного отклика уже подключенного компьютера>
+2026-11-29 18:55:39,602 INFO __main__: Scraping started: url=https://taginfo.geofabrik.de/asia:kazakhstan/keys, max_records=20
+2026-11-29 18:56:00,135 INFO __main__: robots.txt allows access to https://taginfo.geofabrik.de/asia:kazakhstan/keys and https://taginfo.geofabrik.de/asia:kazakhstan/api/4/keys/all
+2026-11-29 18:56:00,139 INFO __main__: Starting Chrome (headless=False)
+2026-11-29 18:56:13,330 INFO __main__: Chrome started successfully
+2026-11-29 18:56:13,331 INFO __main__: Opening https://taginfo.geofabrik.de/asia:kazakhstan/keys
+2026-11-29 18:56:29,558 INFO __main__: Page 1 of 362: added 20 records, total 20
+2026-11-29 18:56:29,559 INFO __main__: Record limit reached (20)
+2026-11-29 18:56:31,784 INFO __main__: Chrome closed
+2026-11-29 18:56:31,842 INFO __main__: Saved 20 records to C:\data_collection_final\data\smoke_test.csv
+2026-11-29 18:56:31,842 INFO __main__: Status: SUCCESS in 52.2 s
+2026-11-29 18:57:28,469 INFO __main__: Scraping started: url=https://taginfo.geofabrik.de/asia:kazakhstan/keys, max_records=500
+2026-11-29 18:57:53,172 INFO __main__: robots.txt allows access to https://taginfo.geofabrik.de/asia:kazakhstan/keys and https://taginfo.geofabrik.de/asia:kazakhstan/api/4/keys/all
+2026-11-29 18:57:53,177 INFO __main__: Starting Chrome (headless=True)
+2026-11-29 18:57:53,803 INFO __main__: Chrome started successfully
+2026-11-29 18:57:53,803 INFO __main__: Opening https://taginfo.geofabrik.de/asia:kazakhstan/keys
+2026-11-29 18:58:11,175 INFO __main__: Page 1 of 90: added 89 records, total 89
+2026-11-29 18:58:15,425 INFO __main__: Page 2 of 90: added 89 records, total 178
+2026-11-29 18:58:19,144 INFO __main__: Page 3 of 90: added 89 records, total 267
+2026-11-29 18:58:22,798 INFO __main__: Page 4 of 90: added 89 records, total 356
+2026-11-29 18:58:26,424 INFO __main__: Page 5 of 90: added 89 records, total 445
+2026-11-29 18:58:30,057 INFO __main__: Page 6 of 90: added 55 records, total 500
+2026-11-29 18:58:30,057 INFO __main__: Record limit reached (500)
+2026-11-29 18:58:31,733 INFO __main__: Screenshot saved to screenshots\scraper_success.png
+2026-11-29 18:58:33,964 INFO __main__: Chrome closed
+2026-11-29 18:58:33,969 INFO __main__: Saved 500 records to C:\data_collection_final\data\raw_data.csv
+2026-11-29 18:58:33,969 INFO __main__: Status: SUCCESS in 65.5 s
