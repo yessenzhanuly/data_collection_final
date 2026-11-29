@@ -1,4 +1,4 @@
-# Data Contract: data/raw_data.csv (Participant 1 -> Participant 2)
+# Data Contract: data/raw_data.csv 
 
 **Status (2026-11-29):** the primary Selenium scraper successfully collected 500 real records from [Taginfo Kazakhstan](https://taginfo.geofabrik.de/asia:kazakhstan/keys) across six table pages in 65.5 seconds, in headless Chrome on Windows. The generated `data/raw_data.csv` was checked: 500 rows, 500 distinct `tag_key` values, and all eight columns in the agreed order. The final cleaned row count must still be checked by Participant 2 (minimum 200).
 
