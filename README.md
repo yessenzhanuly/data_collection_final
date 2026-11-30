@@ -270,3 +270,60 @@ Results below are taken from `data/output.db` (500 keys, Taginfo Kazakhstan, col
 ### Integration with Airflow
 
 The `load_database()` function in `src/loader.py` can be called by the `load_to_sqlite` task after `clean_data` succeeds; `run_analysis()` and `create_visualizations()` can run as the next tasks. `load_database()` raises an exception on invalid data or a database error, so Airflow marks the task failed and the old database snapshot remains unchanged.
+
+
+## Pipeline Automation and Integration (part 4)
+
+The `taginfo_kazakhstan` DAG runs these tasks in order:
+
+1. `scrape_data` collects up to 500 keys with headless Chromium and writes `data/raw_data.csv`.
+2. `clean_data` writes `data/cleaned_data.csv`, quality statistics and the rejected rows file.
+3. `validate_data` requires at least 200 valid, unique keys before loading.
+4. `load_to_sqlite` replaces the SQLite snapshot and logs its row count and unique key count.
+5. `analyze_data` generates the SQL reports and charts under `results/`.
+
+Airflow schedules one run per day in UTC, skips historical intervals and allows one active
+run at a time. Each task requires all its upstream tasks to succeed. A transient failure
+can be retried twice at ten-minute intervals. A robots.txt denial fails the scrape
+immediately.
+
+### Run with Docker Desktop
+
+Open Docker Desktop with Linux containers and run these commands from the repository root
+in PowerShell. The first build downloads Airflow, Chromium and Python dependencies.
+
+```powershell
+docker compose up --build -d
+docker compose logs -f airflow
+```
+
+Once `standalone` prints its admin credentials, open <http://localhost:8080>.
+Keep the password out of screenshots. Press Ctrl+C to stop following the logs.
+The DAG starts paused so you can inspect it before starting collection.
+
+```powershell
+docker compose exec airflow airflow dags list-import-errors
+docker compose exec airflow airflow dags list
+```
+
+Open `taginfo_kazakhstan` in the Airflow UI. If a scheduled run is already starting
+after you unpause, use that run for verification. Otherwise trigger one run from the UI.
+Wait for all five tasks to succeed and check their logs. The browser needs access to
+Taginfo Kazakhstan and the project directory needs to be writable by the container.
+
+The repository is bind-mounted at `/opt/taginfo`. DAG runs and task logs are kept in the
+`airflow-state` volume. `docker compose down` stops the environment and preserves that
+volume. The generated CSV, SQLite snapshot and charts remain in the repository folder.
+
+### Evidence for the defense
+
+- Save a screenshot of Graph View showing all five successful tasks for the same run.
+- Save the scrape, validation and load logs showing the collected, validated and inserted
+  counts. Save the analysis log showing the output directory.
+- Open `data/output.db` and run the query below. Its counts should match the load task log.
+- Point out what would happen if validation rejected the dataset. The load task would be
+  blocked because its upstream task must succeed.
+
+```sql
+SELECT COUNT(*) AS rows, COUNT(DISTINCT tag_key) AS unique_keys FROM osm_tags;
+```
