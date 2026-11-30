@@ -160,3 +160,103 @@ Tests: 48 passed (`tests/test_cleaner.py`).
 - `data/rejected_rows.csv` — removed rows with the reason (header only if nothing was removed).
 
 See `docs/README_cleaning.md` for the file format, validation rules and the `clean_data` function for Airflow.
+
+SQLite Database & Data Analysis (part 3)
+
+Status (November 30, 2026): data/cleaned_data.csv was loaded into the SQLite database data/output.db. All 500 records were inserted; a repeated load produced the same 500 records without duplicates. SQL analysis and visualizations were generated from the database.
+
+Methodology
+
+src/loader.py loads the cleaned dataset (not the raw CSV) into SQLite:
+
+reads data/cleaned_data.csv and checks that the columns match the data contract (8 columns in fixed order);
+converts counts to integers, in_wiki to 1 / 0 and an empty value to NULL (unknown);
+re-checks the data before loading: non-negative counts, non-empty tag_key, count_all = nodes + ways + relations, unique keys and at least 200 records;
+creates the table from src/schema.sql if it does not exist;
+replaces the previous snapshot atomically in one transaction (DELETE + INSERT). If any error occurs, the transaction is rolled back, the old data is kept and the exception is raised, so an Airflow task fails.
+
+src/analysis.py runs the analytical SQL queries and saves the results; src/visualization.py builds charts with matplotlib. All queries are also available in src/queries.sql.
+
+Database Schema
+
+Table osm_tags (src/schema.sql):
+
+Column	Type	Constraints
+tag_key	TEXT	PRIMARY KEY
+count_all	INTEGER	NOT NULL, ≥ 0
+count_nodes	INTEGER	NOT NULL, ≥ 0
+count_ways	INTEGER	NOT NULL, ≥ 0
+count_relations	INTEGER	NOT NULL, ≥ 0
+unique_values	INTEGER	NOT NULL, ≥ 0
+in_wiki	INTEGER	0, 1 or NULL (unknown)
+scraped_at	TEXT	NOT NULL, ISO 8601 UTC
+
+Table-level check: count_all = count_nodes + count_ways + count_relations. The database stores the latest snapshot only; one row per OSM key.
+
+How to Run
+
+From the repository root, after the cleaning step:
+
+cmd
+python -m pip install matplotlib
+python src\loader.py
+python src\analysis.py
+python src\visualization.py
+
+loader.py uses only the Python standard library (sqlite3, csv); matplotlib is needed only for the charts. The database can also be queried directly, for example with sqlite3 data\output.db < src\queries.sql or DB Browser for SQLite.
+
+Research Questions and Results
+
+Results below are taken from data/output.db (500 keys, Taginfo Kazakhstan, collected on November 29, 2026).
+
+1. Top 10 keys by total usage (count_all)
+
+#	Key	Objects
+1	building	3,004,434
+2	addr:housenumber	1,311,615
+3	addr:street	1,261,726
+4	highway	722,348
+5	addr:country	712,177
+6	addr:city	653,120
+7	power	403,429
+8	building:levels	396,533
+9	name	238,856
+10	natural	225,167
+
+2. Most used keys by element type
+
+Element type	Top 3 keys
+Nodes	power (371,835), name (73,034), highway (40,378)
+Ways	building (2,986,551), addr:housenumber (1,292,469), addr:street (1,239,212)
+Relations	type (27,754), restriction (9,939), name (8,826)
+
+3. Keys with the most distinct values: name (100,094), name:ru (34,805), addr:street (28,586), addr:housenumber (26,868), name:kk (16,261).
+
+4. Wiki documentation: in_wiki is known for all 500 keys; 453 are documented (90.6%) and 47 are not.
+
+5. Usage by element type
+
+Element type	Sum of usages across keys	Keys used with this type
+Nodes	1,166,422	437
+Ways	9,789,978	471
+Relations	119,675	343
+Key Findings
+Mapping in Kazakhstan is dominated by buildings and addresses: building and the addr:* keys take 5 of the top 6 places, and almost all of their usage is on ways (building outlines).
+power is the leading key on nodes, most likely because power line towers and poles are mapped as points.
+Name keys (name, name:ru, name:kk, name:en) have the most distinct values, which shows multilingual naming (Russian and Kazakh).
+Ways account for most of the key usage, nodes are second, relations are a small share.
+90.6% of the collected keys are documented in the OSM Wiki.
+
+Interpretation limits: one OSM object can have several keys, so the sum of count_all across keys is not the number of unique objects. The results describe the 500 collected keys from Taginfo Kazakhstan, not all tags or objects in the country.
+
+Output Files
+data/output.db — SQLite database, table osm_tags.
+src/schema.sql — table creation script.
+src/queries.sql — analytical SQL queries.
+results/analysis_results.txt — all query results in one text report.
+results/top_10_osm_keys.csv, top_10_nodes.csv, top_10_ways.csv, top_10_relations.csv, top_10_unique_values.csv, wiki_documentation.csv, element_distribution.csv — results of each query.
+results/top_10_keys.png — bar chart of the 10 most used keys.
+results/element_distribution.png — usage by element type.
+Integration with Airflow
+
+The load_database() function in src/loader.py can be called by the load_to_sqlite task after clean_data succeeds; run_analysis() and create_visualizations() can run as the next tasks. load_database() raises an exception on invalid data or a database error, so Airflow marks the task failed and the old database snapshot remains unchanged.
