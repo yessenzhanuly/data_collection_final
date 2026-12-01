@@ -1,0 +1,34 @@
+﻿[2026-12-01T09:01:53.034+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-12-01T09:01:53.056+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: taginfo_kazakhstan.scrape_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:01:53.066+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: taginfo_kazakhstan.scrape_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:01:53.066+0000] {taskinstance.py:2884} INFO - Starting attempt 1 of 3
+[2026-12-01T09:01:53.129+0000] {taskinstance.py:2907} INFO - Executing <Task(PythonOperator): scrape_data> on 2026-11-30 00:00:00+00:00
+[2026-12-01T09:01:53.221+0000] {standard_task_runner.py:72} INFO - Started process 83 to run task
+[2026-12-01T09:01:53.245+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'taginfo_kazakhstan', 'scrape_data', 'scheduled__2026-11-30T00:00:00+00:00', '--job-id', '14', '--raw', '--subdir', 'DAGS_FOLDER/airflow_dag.py', '--cfg-path', '/tmp/tmp4wn45enm']
+[2026-12-01T09:01:53.253+0000] {standard_task_runner.py:105} INFO - Job 14: Subtask scrape_data
+[2026-12-01T09:01:53.436+0000] {task_command.py:467} INFO - Running <TaskInstance: taginfo_kazakhstan.scrape_data scheduled__2026-11-30T00:00:00+00:00 [running]> on host ef272f4bc018
+[2026-12-01T09:01:53.844+0000] {taskinstance.py:3157} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='taginfo_kazakhstan' AIRFLOW_CTX_TASK_ID='scrape_data' AIRFLOW_CTX_EXECUTION_DATE='2026-11-30T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-11-30T00:00:00+00:00'
+[2026-12-01T09:01:53.853+0000] {taskinstance.py:740} INFO - ::endgroup::
+[2026-12-01T09:01:54.655+0000] {scraper.py:487} INFO - Scraping started: url=https://taginfo.geofabrik.de/asia:kazakhstan/keys, max_records=500
+[2026-12-01T09:02:25.673+0000] {scraper.py:216} INFO - robots.txt allows access to https://taginfo.geofabrik.de/asia:kazakhstan/keys and https://taginfo.geofabrik.de/asia:kazakhstan/api/4/keys/all
+[2026-12-01T09:02:25.721+0000] {scraper.py:257} INFO - Starting Chrome (headless=True)
+[2026-12-01T09:02:30.503+0000] {scraper.py:269} INFO - Chrome started successfully
+[2026-12-01T09:02:30.578+0000] {scraper.py:493} INFO - Opening https://taginfo.geofabrik.de/asia:kazakhstan/keys
+[2026-12-01T09:02:57.312+0000] {scraper.py:387} INFO - Page 1 of 90: added 89 records, total 89
+[2026-12-01T09:03:21.267+0000] {scraper.py:387} INFO - Page 2 of 90: added 89 records, total 178
+[2026-12-01T09:03:25.142+0000] {scraper.py:387} INFO - Page 3 of 90: added 89 records, total 267
+[2026-12-01T09:03:29.029+0000] {scraper.py:387} INFO - Page 4 of 90: added 89 records, total 356
+[2026-12-01T09:03:33.368+0000] {scraper.py:387} INFO - Page 5 of 90: added 89 records, total 445
+[2026-12-01T09:03:37.534+0000] {scraper.py:387} INFO - Page 6 of 90: added 55 records, total 500
+[2026-12-01T09:03:37.535+0000] {scraper.py:396} INFO - Record limit reached (500)
+[2026-12-01T09:03:37.841+0000] {scraper.py:512} INFO - Chrome closed
+[2026-12-01T09:03:37.885+0000] {scraper.py:525} INFO - Saved 500 records to /opt/taginfo/data/raw_data.csv
+[2026-12-01T09:03:37.886+0000] {scraper.py:526} INFO - Status: SUCCESS in 103.2 s
+[2026-12-01T09:03:37.897+0000] {airflow_dag.py:33} INFO - Scraping completed. CSV written to /opt/taginfo/data/raw_data.csv
+[2026-12-01T09:03:37.907+0000] {python.py:240} INFO - Done. Returned value was: None
+[2026-12-01T09:03:38.238+0000] {taskinstance.py:349} INFO - ::group::Post task execution logs
+[2026-12-01T09:03:38.242+0000] {taskinstance.py:361} INFO - Marking task as SUCCESS. dag_id=taginfo_kazakhstan, task_id=scrape_data, run_id=scheduled__2026-11-30T00:00:00+00:00, execution_date=20261130T000000, start_date=20261201T090153, end_date=20261201T090338
+[2026-12-01T09:03:38.506+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-12-01T09:03:38.629+0000] {standard_task_runner.py:217} INFO - Process not found (most likely exited), stop collecting metrics
+[2026-12-01T09:03:38.880+0000] {taskinstance.py:3924} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-12-01T09:03:38.892+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

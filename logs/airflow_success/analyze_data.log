@@ -1,0 +1,118 @@
+﻿[2026-12-01T09:04:24.448+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-12-01T09:04:24.466+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: taginfo_kazakhstan.analyze_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:04:24.473+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: taginfo_kazakhstan.analyze_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:04:24.474+0000] {taskinstance.py:2884} INFO - Starting attempt 1 of 3
+[2026-12-01T09:04:24.495+0000] {taskinstance.py:2907} INFO - Executing <Task(PythonOperator): analyze_data> on 2026-11-30 00:00:00+00:00
+[2026-12-01T09:04:24.503+0000] {standard_task_runner.py:72} INFO - Started process 363 to run task
+[2026-12-01T09:04:24.507+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'taginfo_kazakhstan', 'analyze_data', 'scheduled__2026-11-30T00:00:00+00:00', '--job-id', '18', '--raw', '--subdir', 'DAGS_FOLDER/airflow_dag.py', '--cfg-path', '/tmp/tmppqe0tm87']
+[2026-12-01T09:04:24.512+0000] {standard_task_runner.py:105} INFO - Job 18: Subtask analyze_data
+[2026-12-01T09:04:24.572+0000] {task_command.py:467} INFO - Running <TaskInstance: taginfo_kazakhstan.analyze_data scheduled__2026-11-30T00:00:00+00:00 [running]> on host ef272f4bc018
+[2026-12-01T09:04:24.662+0000] {taskinstance.py:3157} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='taginfo_kazakhstan' AIRFLOW_CTX_TASK_ID='analyze_data' AIRFLOW_CTX_EXECUTION_DATE='2026-11-30T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-11-30T00:00:00+00:00'
+[2026-12-01T09:04:24.664+0000] {taskinstance.py:740} INFO - ::endgroup::
+[2026-12-01T09:04:25.579+0000] {logging_mixin.py:190} INFO - 
+============================================================
+Top 10 OSM keys
+============================================================
+tag_key | count_all
+------------------------------------------------------------
+building | 3005430
+addr:housenumber | 1311718
+addr:street | 1261815
+highway | 724682
+addr:country | 712194
+addr:city | 653163
+power | 403429
+building:levels | 396561
+name | 238958
+natural | 225176
+
+============================================================
+Top 10 Nodes
+============================================================
+tag_key | count_nodes
+------------------------------------------------------------
+power | 371835
+name | 73038
+highway | 40592
+amenity | 39121
+name:ru | 26526
+shop | 26126
+natural | 25186
+addr:street | 21592
+source | 21568
+addr:housenumber | 18155
+
+============================================================
+Top 10 Ways
+============================================================
+tag_key | count_ways
+------------------------------------------------------------
+building | 2987547
+addr:housenumber | 1292573
+addr:street | 1239302
+addr:country | 698003
+highway | 683954
+addr:city | 645603
+building:levels | 395680
+natural | 194602
+name | 157094
+landuse | 131416
+
+============================================================
+Top 10 Relations
+============================================================
+tag_key | count_relations
+------------------------------------------------------------
+type | 27750
+restriction | 9935
+name | 8826
+natural | 5388
+ref | 3612
+route | 3565
+name:ru | 3334
+network | 3038
+to | 3000
+name:kk | 2910
+
+============================================================
+Top 10 Unique Values
+============================================================
+tag_key | unique_values
+------------------------------------------------------------
+name | 100096
+name:ru | 34807
+addr:street | 28597
+addr:housenumber | 26868
+name:kk | 16263
+name:en | 12760
+wikipedia | 10846
+wikidata | 10571
+int_name | 8534
+ref | 6221
+
+============================================================
+Wiki Documentation
+============================================================
+known_records | documented | undocumented | percentage
+------------------------------------------------------------
+500 | 453 | 47 | 90.6
+
+============================================================
+Element Distribution
+============================================================
+element | total_usage | keys_used
+------------------------------------------------------------
+Nodes | 1167830 | 437
+Ways | 9795427 | 471
+Relations | 119668 | 343
+[2026-12-01T09:04:25.582+0000] {logging_mixin.py:190} INFO - 
+Analysis completed successfully!
+[2026-12-01T09:04:27.322+0000] {logging_mixin.py:190} INFO - Visualizations created successfully!
+[2026-12-01T09:04:27.323+0000] {logging_mixin.py:190} INFO - Saved in the results folder.
+[2026-12-01T09:04:27.324+0000] {airflow_dag.py:75} INFO - SQL results and figures written to /opt/taginfo/results
+[2026-12-01T09:04:27.324+0000] {python.py:240} INFO - Done. Returned value was: None
+[2026-12-01T09:04:27.334+0000] {taskinstance.py:349} INFO - ::group::Post task execution logs
+[2026-12-01T09:04:27.335+0000] {taskinstance.py:361} INFO - Marking task as SUCCESS. dag_id=taginfo_kazakhstan, task_id=analyze_data, run_id=scheduled__2026-11-30T00:00:00+00:00, execution_date=20261130T000000, start_date=20261201T090424, end_date=20261201T090427
+[2026-12-01T09:04:27.395+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-12-01T09:04:27.407+0000] {taskinstance.py:3924} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-12-01T09:04:27.408+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

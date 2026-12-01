@@ -1,0 +1,24 @@
+﻿[2026-12-01T09:03:57.020+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-12-01T09:03:57.033+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: taginfo_kazakhstan.clean_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:03:57.042+0000] {taskinstance.py:2631} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: taginfo_kazakhstan.clean_data scheduled__2026-11-30T00:00:00+00:00 [queued]>
+[2026-12-01T09:03:57.043+0000] {taskinstance.py:2884} INFO - Starting attempt 1 of 3
+[2026-12-01T09:03:57.063+0000] {taskinstance.py:2907} INFO - Executing <Task(PythonOperator): clean_data> on 2026-11-30 00:00:00+00:00
+[2026-12-01T09:03:57.074+0000] {standard_task_runner.py:72} INFO - Started process 327 to run task
+[2026-12-01T09:03:57.093+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'taginfo_kazakhstan', 'clean_data', 'scheduled__2026-11-30T00:00:00+00:00', '--job-id', '15', '--raw', '--subdir', 'DAGS_FOLDER/airflow_dag.py', '--cfg-path', '/tmp/tmp5b8wguh6']
+[2026-12-01T09:03:57.106+0000] {standard_task_runner.py:105} INFO - Job 15: Subtask clean_data
+[2026-12-01T09:03:57.301+0000] {task_command.py:467} INFO - Running <TaskInstance: taginfo_kazakhstan.clean_data scheduled__2026-11-30T00:00:00+00:00 [running]> on host ef272f4bc018
+[2026-12-01T09:03:58.775+0000] {taskinstance.py:3157} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='taginfo_kazakhstan' AIRFLOW_CTX_TASK_ID='clean_data' AIRFLOW_CTX_EXECUTION_DATE='2026-11-30T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-11-30T00:00:00+00:00'
+[2026-12-01T09:03:58.780+0000] {taskinstance.py:740} INFO - ::endgroup::
+[2026-12-01T09:04:02.837+0000] {cleaner.py:220} INFO - Reading /opt/taginfo/data/raw_data.csv
+[2026-12-01T09:04:04.281+0000] {cleaner.py:223} INFO - Raw data: 500 records, 0 duplicates, 0 missing, 0 invalid numbers, 0 invalid types
+[2026-12-01T09:04:04.564+0000] {cleaner.py:233} INFO - Cleaning: kept 500, removed 0 {}
+[2026-12-01T09:04:04.683+0000] {validator.py:270} INFO - Validation of /opt/taginfo/data/cleaned_data.csv.6mdrrl33.tmp passed: 500 records
+[2026-12-01T09:04:04.712+0000] {cleaner.py:277} INFO - Quality report written to /opt/taginfo/data/quality_report.json
+[2026-12-01T09:04:04.712+0000] {cleaner.py:279} INFO - Cleaned data written to /opt/taginfo/data/cleaned_data.csv (500 records)
+[2026-12-01T09:04:04.713+0000] {airflow_dag.py:43} INFO - Cleaning completed. CSV written to /opt/taginfo/data/cleaned_data.csv
+[2026-12-01T09:04:04.713+0000] {python.py:240} INFO - Done. Returned value was: None
+[2026-12-01T09:04:04.720+0000] {taskinstance.py:349} INFO - ::group::Post task execution logs
+[2026-12-01T09:04:04.720+0000] {taskinstance.py:361} INFO - Marking task as SUCCESS. dag_id=taginfo_kazakhstan, task_id=clean_data, run_id=scheduled__2026-11-30T00:00:00+00:00, execution_date=20261130T000000, start_date=20261201T090357, end_date=20261201T090404
+[2026-12-01T09:04:04.804+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-12-01T09:04:04.825+0000] {taskinstance.py:3924} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-12-01T09:04:04.832+0000] {local_task_job_runner.py:245} INFO - ::endgroup::
