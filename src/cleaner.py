@@ -1,11 +1,3 @@
-"""Cleaning of data/raw_data.csv: writes cleaned_data.csv, quality_report.json and rejected_rows.csv.
-
-raw_data.csv is never modified and OSM keys are kept as scraped.
-
-Import (Airflow):  from cleaner import clean_data
-Standalone use:    python src/cleaner.py --help
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -45,7 +37,6 @@ DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "cleaned_data.csv"
 DEFAULT_REPORT = PROJECT_ROOT / "data" / "quality_report.json"
 DEFAULT_REJECTED = PROJECT_ROOT / "data" / "rejected_rows.csv"
 
-# a rejected row is counted once, under the first reason that applies
 REASONS = (
     "empty_tag_key",
     "duplicate_tag_key",
@@ -57,11 +48,9 @@ REASONS = (
 
 
 def read_raw(path: str | Path) -> pd.DataFrame:
-    """Read raw_data.csv as strings (keys like NA or null must not become NaN)."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Raw data file not found: {path}")
-    # utf-8-sig so a BOM would not break the first column name
     raw = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
     if list(raw.columns) != COLUMNS:
         raise DataQualityError(f"Unexpected columns {list(raw.columns)}; expected {COLUMNS}")
@@ -69,12 +58,10 @@ def read_raw(path: str | Path) -> pd.DataFrame:
 
 
 def clean_tag_key(value: Any) -> str:
-    """Drop control and zero-width characters from a key; spaces and case stay."""
     return _INVISIBLE_RE.sub("", "" if value is None else str(value))
 
 
 def clean_dataframe(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
-    """Return (cleaned, rejected, steps) for a raw all-string table."""
     if list(raw.columns) != COLUMNS:
         raise DataQualityError(f"Unexpected columns {list(raw.columns)}; expected {COLUMNS}")
 
@@ -97,7 +84,7 @@ def clean_dataframe(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
         if key.strip() == "":
             reject(row, "empty_tag_key")
             continue
-        if key in seen_keys:  # exact, case-sensitive comparison
+        if key in seen_keys:
             reject(row, "duplicate_tag_key")
             continue
 
@@ -117,7 +104,7 @@ def clean_dataframe(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
         status, wiki = parse_in_wiki(row["in_wiki"])
         if status == INVALID:
             problem = "invalid_data_type"
-        record["in_wiki"] = wiki  # None = unknown
+        record["in_wiki"] = wiki
         status, stamp = parse_scraped_at(row["scraped_at"])
         if status == MISSING:
             problem = problem or "missing_required_value"
@@ -131,7 +118,6 @@ def clean_dataframe(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
             elif record["count_all"] != (
                 record["count_nodes"] + record["count_ways"] + record["count_relations"]
             ):
-                # no way to tell which of the four numbers is wrong, so reject
                 problem = "count_all_mismatch"
         if problem is not None:
             reject(row, problem)
@@ -162,7 +148,6 @@ def clean_dataframe(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
 
 
 def _atomic_write(path: Path, writer) -> None:
-    """Write to a temp file, then replace the target."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     os.close(fd)
@@ -175,7 +160,6 @@ def _atomic_write(path: Path, writer) -> None:
 
 
 def write_csv(df: pd.DataFrame, path: str | Path) -> None:
-    """UTF-8 CSV without BOM; NULL is written as an empty cell."""
     _atomic_write(
         Path(path),
         lambda tmp: df.to_csv(tmp, index=False, encoding="utf-8", lineterminator="\n"),
@@ -192,7 +176,6 @@ def write_json(data: dict[str, Any], path: str | Path) -> None:
 
 
 def _summary_table(before: dict[str, Any], after: dict[str, Any]) -> dict[str, dict[str, int]]:
-    """The five report metrics, before and after."""
     names = {
         "records": "records",
         "duplicates": "duplicates",
@@ -210,12 +193,6 @@ def clean_data(
     rejected_path: str | Path | None = DEFAULT_REJECTED,
     min_records: int = MIN_RECORDS,
 ) -> str:
-    """Clean input_path into output_path and return the output path.
-
-    Raises DataQualityError if fewer than min_records rows are left or the
-    result fails validation; output_path is not written in that case.
-    The report is written either way.
-    """
     input_path, output_path = Path(input_path), Path(output_path)
     logger.info("Reading %s", input_path)
     raw = read_raw(input_path)
@@ -255,7 +232,7 @@ def clean_data(
                 f"Only {len(cleaned)} valid records remain after cleaning; "
                 f"at least {min_records} are required. Output not written."
             )
-        # validate the temp file before it replaces the real output
+
         def _write_and_validate(tmp: Path) -> None:
             cleaned.to_csv(tmp, index=False, encoding="utf-8", lineterminator="\n")
             metrics = validate_cleaned_csv(tmp, min_records=min_records)
