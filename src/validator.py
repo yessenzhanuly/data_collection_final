@@ -1,11 +1,3 @@
-"""Quality checks and cell parsing rules shared with cleaner.py.
-
-raw_quality_metrics gives the "before" numbers, validate_cleaned the "after" ones.
-
-Import (Airflow):  from validator import validate_cleaned_csv
-Standalone use:    python src/validator.py data/cleaned_data.csv
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -23,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# column order from docs/DATA_CONTRACT.md
 COLUMNS = [
     "tag_key",
     "count_all",
@@ -36,39 +27,32 @@ COLUMNS = [
 ]
 COUNT_COLUMNS = ["count_all", "count_nodes", "count_ways", "count_relations"]
 INTEGER_COLUMNS = COUNT_COLUMNS + ["unique_values"]
-# only in_wiki may be NULL
 REQUIRED_COLUMNS = ["tag_key"] + INTEGER_COLUMNS + ["scraped_at"]
 
 MIN_RECORDS = 200
 
-WIKI_YES = "\u2714"  # check mark used by Taginfo
-# thousands separators; Taginfo uses U+202F
+WIKI_YES = "\u2714"
 _SEPARATORS = "\u202f\u00a0\u2009\u2007 '\u2019,"
 _SEPARATORS_RE = re.compile(f"[{re.escape(_SEPARATORS)}]")
-# invisible characters
 _INVISIBLE_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\r\n\t\x00-\x1f\x7f]")
 _INT_RE = re.compile(r"-?\d+")
-# "no value" in a numeric cell
 MISSING_MARKERS = {"", "-", "\u2013", "\u2014"}
 
-# statuses returned by the parse_* functions
 MISSING = "missing"
 INVALID = "invalid"
 
 
 class DataQualityError(ValueError):
-    """The data does not meet the quality requirements (do not load it)."""
+    pass
 
 
 def normalize_cell(value: Any) -> str:
-    """Strip invisible characters and spaces (not used for tag_key)."""
     text = "" if value is None else str(value)
     text = _INVISIBLE_RE.sub("", text)
     return text.strip(_SEPARATORS)
 
 
 def parse_count(value: Any) -> tuple[str, int | None]:
-    """Parse "3 004 434", "-" or "" into (status, int). Negatives are parsed too."""
     text = normalize_cell(value)
     if text in MISSING_MARKERS:
         return MISSING, None
@@ -79,21 +63,19 @@ def parse_count(value: Any) -> tuple[str, int | None]:
 
 
 def parse_in_wiki(value: Any) -> tuple[str, int | None]:
-    """Wiki cell to 1 / 0; an empty cell means unknown."""
     text = normalize_cell(value)
     if text == "":
-        return MISSING, None  # unknown, not "no wiki page"
+        return MISSING, None
     if text == WIKI_YES:
         return "ok", 1
     if text in {"-", "\u2013", "\u2014"}:
         return "ok", 0
-    if text in {"0", "1"}:  # already converted (e.g. cleaned file is re-read)
+    if text in {"0", "1"}:
         return "ok", int(text)
     return INVALID, None
 
 
 def parse_scraped_at(value: Any) -> tuple[str, str | None]:
-    """Parse an ISO 8601 timestamp into UTC text."""
     text = normalize_cell(value)
     if text == "":
         return MISSING, None
@@ -102,7 +84,7 @@ def parse_scraped_at(value: Any) -> tuple[str, str | None]:
     except ValueError:
         return INVALID, None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)  # scraper writes UTC
+        parsed = parsed.replace(tzinfo=timezone.utc)
     return "ok", parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
 
 
@@ -114,7 +96,6 @@ def _check_columns(df: pd.DataFrame) -> None:
 
 
 def raw_quality_metrics(raw: pd.DataFrame) -> dict[str, Any]:
-    """Quality metrics of the raw table (definitions are in docs/README_cleaning.md)."""
     _check_columns(raw)
     missing_by_column = {c: 0 for c in REQUIRED_COLUMNS}
     invalid_by_column = {c: 0 for c in COLUMNS}
@@ -169,13 +150,11 @@ def raw_quality_metrics(raw: pd.DataFrame) -> dict[str, Any]:
 
 
 def normalize_cell_key(value: Any) -> str:
-    """For the empty-key check only."""
     text = "" if value is None else str(value)
     return _INVISIBLE_RE.sub("", text).strip()
 
 
 def validate_cleaned(df: pd.DataFrame, min_records: int = MIN_RECORDS) -> dict[str, Any]:
-    """Return quality metrics of a cleaned table; a non-integer count column counts as invalid type."""
     _check_columns(df)
 
     invalid_types = 0
@@ -235,7 +214,6 @@ def validate_cleaned(df: pd.DataFrame, min_records: int = MIN_RECORDS) -> dict[s
 
 
 def assert_valid(metrics: dict[str, Any], min_records: int = MIN_RECORDS) -> None:
-    """Raise DataQualityError if any metric is bad or there are too few rows."""
     problems = []
     if metrics["records"] < min_records:
         problems.append(f"only {metrics['records']} records, need at least {min_records}")
@@ -247,7 +225,6 @@ def assert_valid(metrics: dict[str, Any], min_records: int = MIN_RECORDS) -> Non
 
 
 def load_cleaned_csv(path: str | Path) -> pd.DataFrame:
-    """Read cleaned_data.csv with integer columns (Int64 allows NULL)."""
     df = pd.read_csv(
         path,
         encoding="utf-8",
@@ -262,7 +239,6 @@ def load_cleaned_csv(path: str | Path) -> pd.DataFrame:
 def validate_cleaned_csv(
     path: str | Path, min_records: int = MIN_RECORDS, raise_on_error: bool = True
 ) -> dict[str, Any]:
-    """Validate a cleaned CSV; raises DataQualityError unless raise_on_error=False."""
     df = load_cleaned_csv(path)
     metrics = validate_cleaned(df, min_records=min_records)
     if raise_on_error:
